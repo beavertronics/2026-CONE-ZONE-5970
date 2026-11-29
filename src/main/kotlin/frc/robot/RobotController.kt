@@ -7,6 +7,7 @@ import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.CommandScheduler
 import edu.wpi.first.wpilibj2.command.Commands
 import frc.robot.subsystems.Autos
+import frc.robot.subsystems.Elevator
 import frc.robot.subsystems.Orchestrator
 import frc.robot.subsystems.Pathplanner
 import frc.robot.subsystems.`according to all known laws of aviation, our robot should not be able to fly`
@@ -40,6 +41,7 @@ object RobotController : TimedRobot() {
         `according to all known laws of aviation, our robot should not be able to fly`
         Pathplanner
         Orchestrator
+        Elevator
 
         // load manual autos
         ManualAutoChooser.setDefaultOption("no auto", Commands.none())
