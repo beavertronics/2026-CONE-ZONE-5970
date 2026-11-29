@@ -26,12 +26,13 @@ import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import frc.robot.Constants
 
-object Elevator : SubsystemBase() {
+object Arm : SubsystemBase() {
 
     // establish motors, sensors, etc
-    val motor = SparkMax(Constants.elevatorMotorID, SparkLowLevel.MotorType.kBrushless)
+    val motor = SparkMax(Constants.armMotorID, SparkLowLevel.MotorType.kBrushless)
     val controller = motor.closedLoopController
-    val lowerSwitch = DigitalInput(Constants.elevatorLowerSwitch)
+    val encoder = motor.encoder // todo swap with absolute encoder
+    val lowerSwitch = DigitalInput(Constants.armLowerSwitch)
 
     // establish values
     val elevatorHeight = 0.0.meters
@@ -42,7 +43,7 @@ object Elevator : SubsystemBase() {
     init {
         // configure motor
         val config = SparkMaxConfig()
-            .smartCurrentLimit(Constants.elevatorCurrentLimit)
+            .smartCurrentLimit(Constants.armCurrentLimit)
             .idleMode(SparkBaseConfig.IdleMode.kBrake)
             .inverted(false) // todo
 
@@ -109,7 +110,7 @@ object Elevator : SubsystemBase() {
             .until { lowerSwitch.get() }
             .andThen({
                 motor.stopMotor()
-                lowerBound = motor.encoder.position.degrees
+                lowerBound = encoder.position.degrees
             })
             .andThen({
                 // generate a new config and apply it
