@@ -67,10 +67,10 @@ object Drivetrain : SubsystemBase() {
                             AbsoluteEncoderConfig()
                                 .zeroOffset(
                                     when (it.moduleNumber) {
-                                        0 -> 0.3215787 // front left
-                                        1 -> 0.37379324 // front right
-                                        2 -> 0.020713206 // back left
-                                        3 -> 0.11051667 // back right
+                                        0 -> 0.314 // front left
+                                        1 -> 0.375 // front right
+                                        2 -> 0.016 // back left
+                                        3 -> 0.112 // back right
                                         else -> 0.0
                                     }
                                 )
