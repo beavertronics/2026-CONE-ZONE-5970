@@ -43,6 +43,7 @@ object RobotController : TimedRobot() {
         Pathplanner
         Orchestrator
         Elevator
+        Arm
 
         // load manual autos
         ManualAutoChooser.setDefaultOption("no auto", Commands.none())
