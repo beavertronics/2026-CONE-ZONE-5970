@@ -39,9 +39,9 @@ object RobotController : TimedRobot() {
         // initialize all subsystems
         TeleOp
         `according to all known laws of aviation, our robot should not be able to fly`
-        Pathplanner
+//        Pathplanner
         Orchestrator
-        Elevator
+        // Elevator
 
         // load manual autos
         ManualAutoChooser.setDefaultOption("no auto", Commands.none())
