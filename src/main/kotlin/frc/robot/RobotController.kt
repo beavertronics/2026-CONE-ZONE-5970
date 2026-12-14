@@ -42,6 +42,7 @@ object RobotController : TimedRobot() {
         `according to all known laws of aviation, our robot should not be able to fly`
         Pathplanner
         Orchestrator
+        Elevator
 
         // load manual autos
         ManualAutoChooser.setDefaultOption("no auto", Commands.none())
