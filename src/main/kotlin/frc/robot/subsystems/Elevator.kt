@@ -1,5 +1,6 @@
 package frc.robot.subsystems
 
+import Engine.utils.Sugar.clamp
 import Engine.utils.Units.Angular.RPM
 import Engine.utils.Units.Angular.asDegrees
 import Engine.utils.Units.Angular.asRPM
@@ -9,6 +10,8 @@ import Engine.utils.Units.Angular.rotations
 import Engine.utils.Units.Electrical.VoltageUnit
 import Engine.utils.Units.Electrical.volts
 import Engine.utils.Units.Linear.DistanceUnit
+import Engine.utils.Units.Linear.asInches
+import Engine.utils.Units.Linear.inches
 import Engine.utils.Units.Linear.meters
 import com.revrobotics.PersistMode
 import com.revrobotics.ResetMode
@@ -19,7 +22,6 @@ import com.revrobotics.spark.config.ClosedLoopConfig
 import com.revrobotics.spark.config.EncoderConfig
 import com.revrobotics.spark.config.FeedForwardConfig
 import com.revrobotics.spark.config.MAXMotionConfig
-import com.revrobotics.spark.config.SoftLimitConfig
 import com.revrobotics.spark.config.SparkBaseConfig
 import com.revrobotics.spark.config.SparkMaxConfig
 import edu.wpi.first.wpilibj.DigitalInput
@@ -32,20 +34,22 @@ object Elevator : SubsystemBase() {
     // establish motors, sensors, etc
     val motor = SparkMax(Constants.elevatorMotorID, SparkLowLevel.MotorType.kBrushless)
     val controller = motor.closedLoopController
-    val lowerSwitch = DigitalInput(Constants.elevatorLowerSwitch)
+    val upperSwitch = DigitalInput(Constants.elevatorLowerSwitch)
 
     // establish values
-    val elevatorHeight = 0.0.meters
-    var setpoint = 0.0
-    var lowerBound = 120.0 // should be down
-    var zero = 0.0.degrees
+    val rotationLimit = 0.0.rotations // how many rotations it takes to get to the bottom limit from the top todo units
+    val elevatorHeight = 0.0.inches // the distance from the top limit (switch) to bottom limit (via rotationLiimt) // todo find
+    var heightSetpoint = 0.0.inches // our target height to be at
+    var zero = 0.0.rotations // the zero of the elevator once it goes up to hit the switch
+    var adjustedPosition = 0.0.rotations
+        get() = (motor.encoder.position.rotations.asRotations - zero.asRotations).rotations
 
     init {
         // configure motor
         val config = SparkMaxConfig()
             .smartCurrentLimit(Constants.elevatorCurrentLimit)
             .idleMode(SparkBaseConfig.IdleMode.kBrake)
-            .inverted(false) // todo
+            .inverted(true)
 
         // for PID, FF, encoder and motion profiling
         // todo https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/tuning-elevator.html
@@ -61,9 +65,6 @@ object Elevator : SubsystemBase() {
             .maxAcceleration(50.0) // rpm per second
             .cruiseVelocity(30.0.RPM.asRPM)
             .allowedProfileError(5.0.rotations.asRotations)
-//        val encoderConfig = EncoderConfig()
-//            .positionConversionFactor(360.0.degrees.asDegrees)
-//            .inverted(false) // todo
 
         // applying all configs
         controlConfig
@@ -71,8 +72,6 @@ object Elevator : SubsystemBase() {
             .apply(motionConfig)
         config
             .apply(controlConfig)
-//            .apply(encoderConfig)
-//            .apply(limitsConfig)
         motor.configure(
             config,
             ResetMode.kNoResetSafeParameters,
@@ -82,35 +81,41 @@ object Elevator : SubsystemBase() {
 
     override fun periodic() {
         // holds the elevator at a position
-        println(motor.encoder.position - zero.asDegrees)
-        controller.setSetpoint(setpoint, SparkBase.ControlType.kMAXMotionPositionControl)
+        println(adjustedPosition.asRotations)
+        controller.setSetpoint(heightSetpoint.asInches, SparkBase.ControlType.kMAXMotionPositionControl)
     }
 
     /**
      * Moves the elevator to an inputted height.
-     * @param position the height, in meters, to move the elevator to.
+     * @param position the height, in inches, to move the elevator to.
      */
-    fun setPositionCommand(position: Double) : Command {
+    fun setPositionCommand(height: DistanceUnit) : Command {
         return run {
-            setpoint = position * lowerBound
+            val heightPercent = height.asInches / elevatorHeight.asInches // figure out how far along the total height we are
+            val targetRotations = heightPercent * rotationLimit.asRotations // multiply it by our rotation limit to figure out our target rotations
+            heightSetpoint = targetRotations.inches
         }.until { controller.isAtSetpoint() }
     }
 
     /**
-     * Finds and saves the lower bound of the elevator.
+     * Finds the upper limit switch and zeros the elevator.
      */
-    fun findBoundsCommand() : Command {
+    fun zeroElevatorCommand() : Command {
         return run {
-            motor.setVoltage(-6.0.volts.asVolts) // todo
+            motor.setVoltage(6.0.volts.asVolts) // run the elevator all the way up
         }
-            .until { lowerSwitch.get() }
-            .andThen({
+            .until { upperSwitch.get() } // until we hit the limit switch
+            .andThen({ // stop the elevator and set the zero
                 motor.stopMotor()
-                zero = motor.encoder.position.degrees
+                zero = motor.encoder.position.rotations
             })
     }
 
-    fun runVoltage(voltage: VoltageUnit) : Command {
+    /**
+     * Run the elevator at an inputted voltage.
+     * @param voltage the voltage to run the elevator motor at.
+     */
+    fun runVoltageCommand(voltage: VoltageUnit) : Command {
         return run {
             motor.setVoltage(voltage.asVolts)
         }

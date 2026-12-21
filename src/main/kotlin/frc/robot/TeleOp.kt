@@ -2,26 +2,17 @@ package frc.robot
 
 import Engine.utils.Sugar.within
 import Engine.utils.Units.Electrical.volts
-import Engine.utils.Units.Linear.inches
-import Engine.utils.Units.Linear.meters
 import kotlin.math.*
 import edu.wpi.first.wpilibj.GenericHID
 import edu.wpi.first.wpilibj.Timer
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.SubsystemBase
-import edu.wpi.first.wpilibj2.command.button.CommandJoystick
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
-import frc.robot.commands.drive.ChildModeDriveCommand
 import frc.robot.commands.drive.TeleopDriveCommand
 import frc.robot.subsystems.Arm
 import frc.robot.subsystems.Drivetrain
 import frc.robot.subsystems.Elevator
 import frc.robot.subsystems.Intake
-
-/*
-Sets up the operator interface (controller inputs), as well as
-setting up the commands for running the drivetrain and the subsystems
- */
 
 /**
  * class for managing systems and inputs
@@ -40,20 +31,19 @@ object TeleOp {
     init {
         // SWAP THIS WITH WHATEVER COMMAND YOU WANT TO BE DRIVING THE ROBOT!
         Drivetrain.defaultCommand = teleOpDrive
-//        Arm.defaultCommand = Arm.runVoltage((12.0 * OI.C2_LY).volts)
-        Intake.defaultCommand = Intake.runVoltage(0.0)
+        Intake.defaultCommand = Intake.runVoltageCommand(3.0.volts) // to find voltage to passively hold cone
     }
 
     /**
      * configures things to run on specific inputs. You can put code that runs subsystems here.
      */
     fun configureBindings() {
-        OI.C2_X.whileTrue(Elevator.runVoltage((6.0).volts))
-        OI.C2_Y.whileTrue(Elevator.runVoltage((-6.0).volts))
-        OI.C2_A.whileTrue(Intake.runVoltage(6.0))
-        OI.C2_B.whileTrue(Intake.runVoltage((-6.0)))
-        OI.C2_LB.whileTrue(Arm.runVoltage(6.0.volts))
-        OI.C2_LT.whileTrue(Arm.runVoltage((-12.0).volts))
+//        OI.C2_X.whileTrue(Elevator.runVoltage((6.0).volts))
+//        OI.C2_Y.whileTrue(Elevator.runVoltage((-6.0).volts))
+//        OI.C2_A.whileTrue(Intake.runVoltage(6.0))
+//        OI.C2_B.whileTrue(Intake.runVoltage((-6.0)))
+//        OI.C2_LB.whileTrue(Arm.runVoltage(6.0.volts))
+//        OI.C2_LT.whileTrue(Arm.runVoltage((-12.0).volts))
     }
 
     /**

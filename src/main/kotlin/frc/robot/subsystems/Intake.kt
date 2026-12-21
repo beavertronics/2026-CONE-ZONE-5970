@@ -12,13 +12,16 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase
 import frc.robot.Constants
 
 object Intake : SubsystemBase() {
+
+    // establish intake motor
     val motor = SparkMax(Constants.intakeMotorID, SparkLowLevel.MotorType.kBrushless)
 
+    // configure intake motor
     init {
         val config = SparkMaxConfig()
             .smartCurrentLimit(Constants.intakeCurrentLimit)
             .idleMode(SparkBaseConfig.IdleMode.kBrake)
-            .inverted(false) // todo
+            .inverted(true) // todo confirm inversion
 
         motor.configure(
             config,
@@ -27,9 +30,13 @@ object Intake : SubsystemBase() {
         )
     }
 
-    fun runVoltage(vol: Double) : Command {
+    /**
+     * A command to run the intake motor at an inputted voltage.
+     * @param voltage the voltage to run the motor at.
+     */
+    fun runVoltageCommand(voltage: VoltageUnit) : Command {
         return run {
-            motor.setVoltage(vol)
+            motor.setVoltage(voltage.asVolts)
         }
     }
 }

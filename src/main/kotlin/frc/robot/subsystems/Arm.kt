@@ -61,9 +61,6 @@ object Arm : SubsystemBase() {
             .maxAcceleration(50.0) // rpm per second
             .cruiseVelocity(30.0.RPM.asRPM)
             .allowedProfileError(5.0.rotations.asRotations)
-//        val encoderConfig = EncoderConfig()
-//            .positionConversionFactor(360.0.degrees.asDegrees)
-//            .inverted(false) // todo
 
         // applying all configs
         controlConfig
