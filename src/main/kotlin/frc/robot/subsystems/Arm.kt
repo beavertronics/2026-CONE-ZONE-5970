@@ -6,6 +6,7 @@ import Engine.utils.Units.Angular.asRPM
 import Engine.utils.Units.Angular.asRotations
 import Engine.utils.Units.Angular.degrees
 import Engine.utils.Units.Angular.rotations
+import Engine.utils.Units.Electrical.VoltageUnit
 import Engine.utils.Units.Electrical.volts
 import Engine.utils.Units.Linear.DistanceUnit
 import Engine.utils.Units.Linear.meters
@@ -31,8 +32,7 @@ object Arm : SubsystemBase() {
     // establish motors, sensors, etc
     val motor = SparkMax(Constants.armMotorID, SparkLowLevel.MotorType.kBrushless)
     val controller = motor.closedLoopController
-    val encoder = motor.encoder // todo swap with absolute encoder
-    val lowerSwitch = DigitalInput(Constants.armLowerSwitch)
+    val encoder = motor.alternateEncoder
 
     // establish values
     val elevatorHeight = 0.0.meters
@@ -61,14 +61,9 @@ object Arm : SubsystemBase() {
             .maxAcceleration(50.0) // rpm per second
             .cruiseVelocity(30.0.RPM.asRPM)
             .allowedProfileError(5.0.rotations.asRotations)
-        val encoderConfig = EncoderConfig()
-            .positionConversionFactor(360.0.degrees.asDegrees)
-            .inverted(false) // todo
-        val limitsConfig = SoftLimitConfig()
-            .forwardSoftLimit(upperBound.asDegrees)
-            .forwardSoftLimitEnabled(true)
-            .reverseSoftLimit(lowerBound.asDegrees)
-            .reverseSoftLimitEnabled(true)
+//        val encoderConfig = EncoderConfig()
+//            .positionConversionFactor(360.0.degrees.asDegrees)
+//            .inverted(false) // todo
 
         // applying all configs
         controlConfig
@@ -76,8 +71,8 @@ object Arm : SubsystemBase() {
             .apply(motionConfig)
         config
             .apply(controlConfig)
-            .apply(encoderConfig)
-            .apply(limitsConfig)
+//            .apply(encoderConfig)
+//            .apply(limitsConfig)
         motor.configure(
             config,
             ResetMode.kNoResetSafeParameters,
@@ -100,30 +95,36 @@ object Arm : SubsystemBase() {
         }.until { controller.isAtSetpoint() }
     }
 
+    fun runVoltage(voltage: VoltageUnit) : Command {
+        return run {
+            motor.setVoltage(voltage.asVolts)
+        }
+    }
+
     /**
      * Finds and saves the lower bound of the elevator.
      */
-    fun findBoundsCommand() : Command {
-        return run {
-            motor.setVoltage(-1.0.volts.asVolts) // todo
-        }
-            .until { lowerSwitch.get() }
-            .andThen({
-                motor.stopMotor()
-                lowerBound = encoder.position.degrees
-            })
-            .andThen({
-                // generate a new config and apply it
-                val newLimitsConfig = SoftLimitConfig()
-                    .forwardSoftLimit(upperBound.asDegrees)
-                    .forwardSoftLimitEnabled(true)
-                    .reverseSoftLimit(lowerBound.asDegrees)
-                    .reverseSoftLimitEnabled(true)
-                motor.configure(
-                    SparkMaxConfig().apply(newLimitsConfig),
-                    ResetMode.kNoResetSafeParameters,
-                    PersistMode.kNoPersistParameters
-                )
-            })
-    }
+//    fun findBoundsCommand() : Command {
+//        return run {
+//            motor.setVoltage(-1.0.volts.asVolts) // todo
+//        }
+//            .until { lowerSwitch.get() }
+//            .andThen({
+//                motor.stopMotor()
+//                lowerBound = encoder.position.degrees
+//            })
+//            .andThen({
+//                // generate a new config and apply it
+//                val newLimitsConfig = SoftLimitConfig()
+//                    .forwardSoftLimit(upperBound.asDegrees)
+//                    .forwardSoftLimitEnabled(true)
+//                    .reverseSoftLimit(lowerBound.asDegrees)
+//                    .reverseSoftLimitEnabled(true)
+//                motor.configure(
+//                    SparkMaxConfig().apply(newLimitsConfig),
+//                    ResetMode.kNoResetSafeParameters,
+//                    PersistMode.kNoPersistParameters
+//                )
+//            })
+//    }
 }

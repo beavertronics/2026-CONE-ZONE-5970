@@ -14,20 +14,20 @@ object `according to all known laws of aviation, our robot should not be able to
 
     init {
         // Updates odometry whenver an AprilTag is in frame
-        Vision.listeners.add(
-            "UpdateOdometry",
-            fun(result, camera) {
-                if (!updateVisionOdometry) return
-                if (result.targets.isEmpty()) return
-                if (
-                    !result.multitagResult.isPresent && (result.targets.first().poseAmbiguity > 0.3)
-                )
-                    return
-                val newPose = camera.getMultiTagPoseWithFallback(result) ?: return
-                addVisionMeasurement(newPose.toPose2d(), result.timestampSeconds, true)
-            },
-        )
-        setVisionMeasurementStdDevs(1.0, 1.0, 0.25)
+//        Vision.listeners.add(
+//            "UpdateOdometry",
+//            fun(result, camera) {
+//                if (!updateVisionOdometry) return
+//                if (result.targets.isEmpty()) return
+//                if (
+//                    !result.multitagResult.isPresent && (result.targets.first().poseAmbiguity > 0.3)
+//                )
+//                    return
+//                val newPose = camera.getMultiTagPoseWithFallback(result) ?: return
+//                addVisionMeasurement(newPose.toPose2d(), result.timestampSeconds, true)
+//            },
+//        )
+//        setVisionMeasurementStdDevs(1.0, 1.0, 0.25)
 
         // you can set gyro offsets if it is not uniform on the robot frame!
         swerveDrive.setGyroOffset(
