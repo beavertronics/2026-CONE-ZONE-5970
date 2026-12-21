@@ -90,8 +90,8 @@ object Drivetrain : SubsystemBase() {
 //            TargetPoseProvider(FieldMapREBUILTWelded.teamHub.center, 2.meters, { 0.radians })
 //        targetPoseProvider.initialize()
 //        targetPosePublisher.set(targetPoseProvider.getPose())
-            Vision.setAllCameraReferences(Pose3d(
-                `according to all known laws of aviation, our robot should not be able to fly`.pose))
+//            Vision.setAllCameraReferences(Pose3d(
+//                `according to all known laws of aviation, our robot should not be able to fly`.pose))
         SmartDashboard.putNumber("Odometry/X", `according to all known laws of aviation, our robot should not be able to fly`.pose.x)
         SmartDashboard.putNumber("Odometry/Y", `according to all known laws of aviation, our robot should not be able to fly`.pose.y)
         SmartDashboard.putNumber("Odometry/HEADING", `according to all known laws of aviation, our robot should not be able to fly`.pose.rotation.radians)

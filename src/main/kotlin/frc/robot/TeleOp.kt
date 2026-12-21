@@ -1,6 +1,9 @@
 package frc.robot
 
 import Engine.utils.Sugar.within
+import Engine.utils.Units.Electrical.volts
+import Engine.utils.Units.Linear.inches
+import Engine.utils.Units.Linear.meters
 import kotlin.math.*
 import edu.wpi.first.wpilibj.GenericHID
 import edu.wpi.first.wpilibj.Timer
@@ -10,7 +13,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandJoystick
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
 import frc.robot.commands.drive.ChildModeDriveCommand
 import frc.robot.commands.drive.TeleopDriveCommand
+import frc.robot.subsystems.Arm
 import frc.robot.subsystems.Drivetrain
+import frc.robot.subsystems.Elevator
+import frc.robot.subsystems.Intake
 
 /*
 Sets up the operator interface (controller inputs), as well as
@@ -30,29 +36,25 @@ object TeleOp {
             { OI.C1_RT.asBoolean },
             { OI.C1_LT.asBoolean }
         )
-    val childDrive: ChildModeDriveCommand =
-        ChildModeDriveCommand(
-            { OI.C1_LY }, // parent forward
-            { OI.C1_LX }, // parent strafe
-            { OI.C1_RX }, // parent rotate
-            { OI.C1_RT.asBoolean }, // toggle child mode
-            { OI.LJS_Y }, // child forwards
-            { OI.LJS_X }, // child strafe
-            { OI.RJS_X }, // child rotate
-            { OI.C1_LB.asBoolean }, // drive mode
-            { OI.C1_LT.asBoolean } // slow mode
-
-        )
 
     init {
         // SWAP THIS WITH WHATEVER COMMAND YOU WANT TO BE DRIVING THE ROBOT!
         Drivetrain.defaultCommand = teleOpDrive
+//        Arm.defaultCommand = Arm.runVoltage((12.0 * OI.C2_LY).volts)
+        Intake.defaultCommand = Intake.runVoltage(0.0)
     }
 
     /**
      * configures things to run on specific inputs. You can put code that runs subsystems here.
      */
-    fun configureBindings() {}
+    fun configureBindings() {
+        OI.C2_X.whileTrue(Elevator.runVoltage((6.0).volts))
+        OI.C2_Y.whileTrue(Elevator.runVoltage((-6.0).volts))
+        OI.C2_A.whileTrue(Intake.runVoltage(6.0))
+        OI.C2_B.whileTrue(Intake.runVoltage((-6.0)))
+        OI.C2_LB.whileTrue(Arm.runVoltage(6.0.volts))
+        OI.C2_LT.whileTrue(Arm.runVoltage((-12.0).volts))
+    }
 
     /**
      * Class for the operator interface
@@ -60,8 +62,9 @@ object TeleOp {
      */
     object OI : SubsystemBase() {
         val xboxController1 = CommandXboxController(0)
-        val leftJoystick = CommandJoystick(1)
-        val rightJoystick = CommandJoystick(2)
+        val xboxController2 = CommandXboxController(1)
+//        val leftJoystick = CommandJoystick(1)
+//        val rightJoystick = CommandJoystick(2)
 
         /**
          * Allows you to tweak controller inputs (ie get rid of deadzone, make input more sensitive by squaring or cubing it, etc).
@@ -107,8 +110,6 @@ object TeleOp {
 
             override fun execute() {
                 controller.setRumble(rumbleSide, rumblePower)
-                // update the pose
-
             }
 
             override fun end(interrupted: Boolean) {
@@ -133,10 +134,17 @@ object TeleOp {
         val C1_RT get() = xboxController1.rightTrigger()
         val C1_A get() = xboxController1.a()
         val C1_X get() = xboxController1.x()
-        val LJS_X get() = leftJoystick.x.processInput()
-        val LJS_Y get() = leftJoystick.y.processInput()
-        val RJS_X get() = rightJoystick.x.processInput()
-        val RJS_Y get() = rightJoystick.y.processInput()
+//        val LJS_X get() = leftJoystick.x.processInput()
+//        val LJS_Y get() = leftJoystick.y.processInput()
+//        val RJS_X get() = rightJoystick.x.processInput()
+//        val RJS_Y get() = rightJoystick.y.processInput()
         //===== SUBSYSTEMS =====//
+        val C2_Y get() = xboxController2.y()
+        val C2_X get() = xboxController2.x()
+        val C2_A get() = xboxController2.a()
+        val C2_B get() = xboxController2.b()
+        val C2_LY get() = xboxController2.leftY.processInput()
+        val C2_LT get() = xboxController2.leftTrigger()
+        val C2_LB get() = xboxController2.leftBumper()
     }
 }
