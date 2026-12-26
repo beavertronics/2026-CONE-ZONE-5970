@@ -1,25 +1,20 @@
 package frc.robot.subsystems
 
-import Engine.utils.Sugar.clamp
 import Engine.utils.Units.Angular.RPM
-import Engine.utils.Units.Angular.asDegrees
 import Engine.utils.Units.Angular.asRPM
 import Engine.utils.Units.Angular.asRotations
-import Engine.utils.Units.Angular.degrees
 import Engine.utils.Units.Angular.rotations
 import Engine.utils.Units.Electrical.VoltageUnit
 import Engine.utils.Units.Electrical.volts
 import Engine.utils.Units.Linear.DistanceUnit
 import Engine.utils.Units.Linear.asInches
 import Engine.utils.Units.Linear.inches
-import Engine.utils.Units.Linear.meters
 import com.revrobotics.PersistMode
 import com.revrobotics.ResetMode
 import com.revrobotics.spark.SparkBase
 import com.revrobotics.spark.SparkLowLevel
 import com.revrobotics.spark.SparkMax
 import com.revrobotics.spark.config.ClosedLoopConfig
-import com.revrobotics.spark.config.EncoderConfig
 import com.revrobotics.spark.config.FeedForwardConfig
 import com.revrobotics.spark.config.MAXMotionConfig
 import com.revrobotics.spark.config.SparkBaseConfig
@@ -41,7 +36,7 @@ object Elevator : SubsystemBase() {
     val elevatorHeight = 0.0.inches // the distance from the top limit (switch) to bottom limit (via rotationLiimt) // todo find
     var heightSetpoint = 0.0.inches // our target height to be at
     var zero = 0.0.rotations // the zero of the elevator once it goes up to hit the switch
-    var adjustedPosition = 0.0.rotations
+    var adjustedPosition = 0.0.rotations // the zeroed rotation of the elevator motor encoder
         get() = (motor.encoder.position.rotations.asRotations - zero.asRotations).rotations
 
     init {
@@ -87,14 +82,15 @@ object Elevator : SubsystemBase() {
 
     /**
      * Moves the elevator to an inputted height.
-     * @param position the height, in inches, to move the elevator to.
+     * @param height the height, in inches, to move the elevator to.
      */
     fun setPositionCommand(height: DistanceUnit) : Command {
         return run {
-            val heightPercent = height.asInches / elevatorHeight.asInches // figure out how far along the total height we are
+            val heightRemainder = elevatorHeight - height // 0 inches is the top so we need to subtract from total height to get where we want to be
+            val heightPercent = heightRemainder.asInches / elevatorHeight.asInches // figure out how far along the total height we are
             val targetRotations = heightPercent * rotationLimit.asRotations // multiply it by our rotation limit to figure out our target rotations
             heightSetpoint = targetRotations.inches
-        }.until { controller.isAtSetpoint() }
+        }
     }
 
     /**
